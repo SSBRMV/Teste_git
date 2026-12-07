@@ -42,6 +42,33 @@ app.MapGet("/api/folha/listar", ([FromServices] AppDataContext ctx) =>
     return Results.Ok(folhas);
 });
 
+// ===== BUSCAR =====
+app.MapGet("/api/folha/buscar/{cpf}/{mes}/{ano}",
+    ([FromRoute] string cpf, [FromRoute] int mes, [FromRoute] int ano, [FromServices] AppDataContext ctx) =>
+{
+    var folha = ctx.Folhas.FirstOrDefault(f => f.Cpf == cpf && f.Mes == mes && f.Ano == ano);
+    if (folha is null) return Results.NotFound("Folha não encontrada");
+    return Results.Ok(folha);
+});
+
+// ===== REMOVER =====
+app.MapDelete("/api/folha/remover/{cpf}/{mes}/{ano}",
+    ([FromRoute] string cpf, [FromRoute] int mes, [FromRoute] int ano, [FromServices] AppDataContext ctx) =>
+{
+    var folha = ctx.Folhas.FirstOrDefault(f => f.Cpf == cpf && f.Mes == mes && f.Ano == ano);
+    if (folha is null) return Results.NotFound("Folha não encontrada");
+    ctx.Folhas.Remove(folha);
+    ctx.SaveChanges();
+    return Results.Ok(folha);
+});
+
+// ===== TOTAL LÍQUIDO =====
+app.MapGet("/api/folha/total-liquido", ([FromServices] AppDataContext ctx) =>
+{
+    if (!ctx.Folhas.Any()) return Results.NotFound("Nenhuma folha cadastrada");
+    var total = ctx.Folhas.Sum(f => f.SalarioLiquido);
+    return Results.Ok(new { totalLiquido = Math.Round(total, 2) });
+});
 app.Run();
 
 // ===== FUNÇÕES DE CÁLCULO (sempre depois do app.Run) =====
